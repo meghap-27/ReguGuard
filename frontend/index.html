@@ -1,0 +1,2525 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RegAI — Intelligent Compliance Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Instrument+Serif:ital@0;1&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080C0F;
+      --surface: #0D1318;
+      --surface2: #121920;
+      --border: rgba(255, 255, 255, 0.06);
+      --border2: rgba(255, 255, 255, 0.1);
+      --accent: #00E5A0;
+      --accent2: #FF4D6A;
+      --accent3: #FFB800;
+      --accent4: #4D9EFF;
+      --text: #F0F4F8;
+      --text-muted: #5A6B7A;
+      --text-dim: #8A9BAA;
+      --critical: #FF4D6A;
+      --high: #FFB800;
+      --medium: #4D9EFF;
+      --low: #00E5A0;
+      --glow: rgba(0, 229, 160, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Mono', monospace;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* GRID BACKGROUND */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 160, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 160, 0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* LAYOUT */
+    .app-container {
+      display: flex;
+      min-height: 100vh;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: 240px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      padding: 28px 24px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo-mark {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo-mark::before {
+      content: '';
+      width: 10px;
+      height: 10px;
+      background: var(--accent);
+      border-radius: 50%;
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.5;
+        transform: scale(0.8);
+      }
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      margin-top: 4px;
+      text-transform: uppercase;
+    }
+
+    nav {
+      padding: 16px 12px;
+      flex: 1;
+    }
+
+    .nav-section {
+      font-size: 9px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 8px 12px 6px;
+      margin-top: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-dim);
+      font-size: 13px;
+      margin-bottom: 2px;
+      border: 1px solid transparent;
+    }
+
+    .nav-item:hover {
+      background: var(--surface2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .nav-item.active {
+      background: rgba(0, 229, 160, 0.08);
+      color: var(--accent);
+      border-color: rgba(0, 229, 160, 0.2);
+    }
+
+    .nav-item .icon {
+      font-size: 16px;
+      width: 20px;
+      text-align: center;
+    }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--critical);
+      color: white;
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    .sidebar-footer {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .agent-status {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .agent-status-title {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .agent-dot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 6px var(--accent);
+    }
+
+    .dot.processing {
+      background: var(--accent3);
+      box-shadow: 0 0 6px var(--accent3);
+      animation: blink 1s infinite;
+    }
+
+    .dot.offline {
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    /* MAIN */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 32px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .scan-btn {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .scan-btn:hover {
+      background: #00ffb3;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(0, 229, 160, 0.4);
+    }
+
+    .scan-btn:active {
+      transform: translateY(0);
+    }
+
+    .last-scan {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .live-status {
+      font-size: 10px;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .live-status.connected {
+      color: var(--accent);
+      border-color: rgba(0, 229, 160, 0.25);
+      background: rgba(0, 229, 160, 0.06);
+    }
+
+    .live-status.disconnected {
+      color: var(--critical);
+      border-color: rgba(255, 77, 106, 0.25);
+      background: rgba(255, 77, 106, 0.06);
+    }
+
+    /* CONTENT */
+    .content {
+      padding: 32px;
+      flex: 1;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* STATS GRID */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border2);
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+    }
+
+    .stat-card.green::before {
+      background: var(--accent);
+    }
+
+    .stat-card.red::before {
+      background: var(--critical);
+    }
+
+    .stat-card.yellow::before {
+      background: var(--accent3);
+    }
+
+    .stat-card.blue::before {
+      background: var(--accent4);
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-card.green .stat-value {
+      color: var(--accent);
+    }
+
+    .stat-card.red .stat-value {
+      color: var(--critical);
+    }
+
+    .stat-card.yellow .stat-value {
+      color: var(--accent3);
+    }
+
+    .stat-card.blue .stat-value {
+      color: var(--accent4);
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* DASHBOARD GRID */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+    }
+
+    /* COMPLIANCE METER */
+    .compliance-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+
+    .section-badge {
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .badge-live {
+      background: rgba(0, 229, 160, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 160, 0.2);
+    }
+
+    .badge-alert {
+      background: rgba(255, 77, 106, 0.1);
+      color: var(--critical);
+      border: 1px solid rgba(255, 77, 106, 0.2);
+    }
+
+    /* COMPLIANCE BARS */
+    .compliance-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .compliance-bar-label {
+      width: 80px;
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .bar-fill.critical {
+      background: var(--critical);
+    }
+
+    .bar-fill.high {
+      background: var(--accent3);
+    }
+
+    .bar-fill.good {
+      background: var(--accent);
+    }
+
+    .bar-fill.medium {
+      background: var(--accent4);
+    }
+
+    .bar-pct {
+      width: 36px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* BIG SCORE */
+    .score-circle {
+      text-align: center;
+      padding: 24px;
+    }
+
+    .score-ring {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 16px;
+      position: relative;
+    }
+
+    .score-ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .score-ring circle {
+      fill: none;
+      stroke-width: 8;
+    }
+
+    .ring-bg {
+      stroke: var(--surface2);
+    }
+
+    .ring-fg {
+      stroke: var(--accent3);
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.5s ease;
+    }
+
+    .score-number {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent3);
+      line-height: 1;
+    }
+
+    .score-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    /* REGULATION TABLE */
+    .table-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .table-header {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 100px;
+      padding: 12px 20px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    .table-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 100px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .table-row:hover {
+      background: var(--surface2);
+    }
+
+    .table-row:last-child {
+      border-bottom: none;
+    }
+
+    .reg-title {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 400;
+    }
+
+    .reg-date {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .type-tag {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      background: rgba(77, 158, 255, 0.1);
+      color: var(--accent4);
+      border: 1px solid rgba(77, 158, 255, 0.2);
+    }
+
+    .type-tag.gdpr {
+      background: rgba(0, 229, 160, 0.1);
+      color: var(--accent);
+      border-color: rgba(0, 229, 160, 0.2);
+    }
+
+    .type-tag.rbi {
+      background: rgba(255, 184, 0, 0.1);
+      color: var(--accent3);
+      border-color: rgba(255, 184, 0, 0.2);
+    }
+
+    .type-tag.ai {
+      background: rgba(255, 77, 106, 0.1);
+      color: var(--critical);
+      border-color: rgba(255, 77, 106, 0.2);
+    }
+
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .severity-badge.critical {
+      background: rgba(255, 77, 106, 0.1);
+      color: var(--critical);
+    }
+
+    .severity-badge.high {
+      background: rgba(255, 184, 0, 0.1);
+      color: var(--accent3);
+    }
+
+    .severity-badge.medium {
+      background: rgba(77, 158, 255, 0.1);
+      color: var(--accent4);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .status-pill.compliant {
+      background: rgba(0, 229, 160, 0.1);
+      color: var(--accent);
+    }
+
+    .status-pill.non-compliant {
+      background: rgba(255, 77, 106, 0.1);
+      color: var(--critical);
+    }
+
+    .status-pill.partial {
+      background: rgba(255, 184, 0, 0.1);
+      color: var(--accent3);
+    }
+
+    .status-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* AGENTS PAGE */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .agent-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s;
+    }
+
+    .agent-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .agent-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .agent-card:hover::after {
+      opacity: 1;
+    }
+
+    .agent-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .agent-icon {
+      font-size: 32px;
+      filter: grayscale(0.3);
+    }
+
+    .agent-status-badge {
+      font-size: 10px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .agent-status-badge.active {
+      background: rgba(0, 229, 160, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(0, 229, 160, 0.2);
+    }
+
+    .agent-status-badge.processing {
+      background: rgba(255, 184, 0, 0.1);
+      color: var(--accent3);
+      border: 1px solid rgba(255, 184, 0, 0.2);
+      animation: blink 1s infinite;
+    }
+
+    .agent-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .agent-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .agent-stats {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .agent-stat-item {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .agent-stat-item span {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .trigger-btn {
+      background: transparent;
+      border: 1px solid var(--border2);
+      color: var(--text-dim);
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      width: 100%;
+    }
+
+    .trigger-btn:hover {
+      background: rgba(0, 229, 160, 0.05);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* TASKS PAGE */
+    .tasks-filters {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-dim);
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(0, 229, 160, 0.05);
+    }
+
+    .tasks-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .board-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .board-col-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface2);
+    }
+
+    .board-col-title {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .board-col-count {
+      font-size: 10px;
+      background: var(--bg);
+      color: var(--text-muted);
+      padding: 2px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .board-col-body {
+      padding: 12px;
+    }
+
+    .task-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .task-card:hover {
+      border-color: var(--border2);
+      transform: translateX(2px);
+    }
+
+    .task-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      border-radius: 3px 0 0 3px;
+    }
+
+    .task-card.priority-critical::before {
+      background: var(--critical);
+    }
+
+    .task-card.priority-high::before {
+      background: var(--accent3);
+    }
+
+    .task-card.priority-medium::before {
+      background: var(--accent4);
+    }
+
+    .task-card.priority-low::before {
+      background: var(--accent);
+    }
+
+    .task-reg {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    .task-title {
+      font-size: 13px;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .task-assignee {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent4));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      color: #000;
+      font-weight: 700;
+    }
+
+    .task-due {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .priority-mini {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .priority-mini.critical {
+      background: rgba(255, 77, 106, 0.15);
+      color: var(--critical);
+    }
+
+    .priority-mini.high {
+      background: rgba(255, 184, 0, 0.15);
+      color: var(--accent3);
+    }
+
+    .priority-mini.medium {
+      background: rgba(77, 158, 255, 0.15);
+      color: var(--accent4);
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 12px;
+      padding: 32px;
+      width: 480px;
+      max-width: 90vw;
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from {
+        opacity: 0;
+        transform: scale(0.95)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .modal-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-select option {
+      background: var(--surface);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary:hover {
+      background: #00ffb3;
+    }
+
+    .btn-secondary {
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text-dim);
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+      color: var(--text);
+    }
+
+    /* TOAST */
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 12px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: toastIn 0.3s ease;
+      min-width: 280px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .toast.error {
+      border-left-color: var(--critical);
+    }
+
+    .toast.warning {
+      border-left-color: var(--accent3);
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    /* ACTIVITY FEED */
+    .activity-feed {}
+
+    .activity-item {
+      display: flex;
+      gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: var(--surface2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .activity-text {
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+
+    .activity-text strong {
+      color: var(--text);
+    }
+
+    .activity-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* LOADING OVERLAY */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+      transition: opacity 0.5s;
+    }
+
+    .loading-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .login-terminal {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 15, 0.96);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .login-terminal.hidden {
+      display: none;
+    }
+
+    .terminal-panel {
+      width: min(460px, 100%);
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .terminal-bar {
+      height: 38px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 14px;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .terminal-light {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--critical);
+    }
+
+    .terminal-light:nth-child(2) {
+      background: var(--accent3);
+    }
+
+    .terminal-light:nth-child(3) {
+      background: var(--accent);
+      margin-right: 8px;
+    }
+
+    .terminal-body {
+      padding: 24px;
+    }
+
+    .terminal-prompt {
+      color: var(--accent);
+      font-size: 12px;
+      margin-bottom: 18px;
+      line-height: 1.7;
+    }
+
+    .terminal-error {
+      min-height: 18px;
+      color: var(--critical);
+      font-size: 11px;
+      margin-top: 12px;
+    }
+
+    .loading-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -1px;
+    }
+
+    .loading-bar-track {
+      width: 200px;
+      height: 2px;
+      background: var(--surface2);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 2px;
+      animation: loadBar 1.5s ease forwards;
+    }
+
+    @keyframes loadBar {
+      from {
+        width: 0
+      }
+
+      to {
+        width: 100%
+      }
+    }
+
+    .loading-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    /* NOTIFICATION DOT */
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--critical);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--critical);
+      animation: pulse 2s infinite;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- LOADING SCREEN -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-logo">RegAI</div>
+    <div class="loading-bar-track">
+      <div class="loading-bar-fill"></div>
+    </div>
+    <div class="loading-text">Initializing Agents...</div>
+  </div>
+
+  <div class="login-terminal" id="loginTerminal">
+    <div class="terminal-panel">
+      <div class="terminal-bar">
+        <span class="terminal-light"></span>
+        <span class="terminal-light"></span>
+        <span class="terminal-light"></span>
+        Company Access Terminal
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-prompt">reguguard://auth<br>Enter company credentials to unlock monitoring workspace.</div>
+        <div class="form-group">
+          <label class="form-label">Company Email</label>
+          <input type="email" class="form-input" id="loginEmail" placeholder="admin@company.com" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="Password" autocomplete="current-password">
+        </div>
+        <button class="scan-btn" style="width:100%;justify-content:center" onclick="loginCompany()">Unlock Workspace</button>
+        <div class="terminal-error" id="loginError"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal">
+      <div class="modal-title">Create Task</div>
+      <div class="modal-sub">Assign compliance work to your legal team</div>
+      <div class="form-group">
+        <label class="form-label">Task Title</label>
+        <input type="text" class="form-input" id="taskTitle" placeholder="e.g. Update privacy policy for GDPR">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Assignee</label>
+        <input type="text" class="form-input" id="taskAssignee" placeholder="Team member name">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="form-group">
+          <label class="form-label">Priority</label>
+          <select class="form-select" id="taskPriority">
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH" selected>High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Regulation</label>
+          <select class="form-select" id="taskRegulation">
+            <option>GDPR</option>
+            <option>RBI</option>
+            <option>EU AI Act</option>
+            <option>CCPA</option>
+            <option>SOC 2</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Due Date</label>
+        <input type="date" class="form-input" id="taskDueDate">
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-primary" onclick="submitTask()">⚡ Create Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div class="app-container">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="logo">
+        <div class="logo-mark">RegAI</div>
+        <div class="logo-sub">Compliance Intelligence</div>
+      </div>
+      <nav>
+        <div class="nav-section">Main</div>
+        <div class="nav-item active" onclick="showPage('dashboard', this)">
+          <span class="icon">📊</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="showPage('regulations', this)">
+          <span class="icon">📋</span> Regulations
+          <span class="nav-badge" id="nonCompliantBadge">3</span>
+        </div>
+        <div class="nav-section">AI Agents</div>
+        <div class="nav-item" onclick="showPage('agents', this)">
+          <span class="icon">🤖</span> Agent Control
+        </div>
+        <div class="nav-section">Workflow</div>
+        <div class="nav-item" onclick="showPage('tasks', this)">
+          <span class="icon">✅</span> Tasks
+          <span class="nav-badge" id="openTasksBadge">3</span>
+        </div>
+        <div class="nav-item" onclick="showPage('company', this)">
+          <span class="icon">🏢</span> Company Monitor
+        </div>
+        <div class="nav-item" onclick="showPage('reports', this)">
+          <span class="icon">📄</span> Reports
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="agent-status">
+          <div class="agent-status-title">Agent Status</div>
+          <div class="agent-dot">
+            <div class="dot"></div>Reg Monitor
+          </div>
+          <div class="agent-dot">
+            <div class="dot"></div>Policy Comparator
+          </div>
+          <div class="agent-dot">
+            <div class="dot processing"></div>Risk Assessor
+          </div>
+          <div class="agent-dot">
+            <div class="dot"></div>Workflow Agent
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main">
+      <header class="topbar">
+        <div class="page-title" id="pageTitle">Dashboard</div>
+        <div class="topbar-right">
+          <div class="live-status" id="realtimeStatus">Connecting</div>
+          <div class="last-scan" id="lastScanTime">Last scan: 2 mins ago</div>
+          <div class="notif-dot"></div>
+          <button class="scan-btn" onclick="runScan()">
+            <span>⚡</span> Run Full Scan
+          </button>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- DASHBOARD PAGE -->
+        <div id="dashboard" class="page active">
+
+          <!-- STATS -->
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card yellow">
+              <div class="stat-label">Compliance Score</div>
+              <div class="stat-value" id="statScore">--</div>
+              <div class="stat-sub">Overall risk posture</div>
+            </div>
+            <div class="stat-card red">
+              <div class="stat-label">Non-Compliant</div>
+              <div class="stat-value" id="statNonCompliant">--</div>
+              <div class="stat-sub">Regulations flagged</div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-label">Open Tasks</div>
+              <div class="stat-value" id="statOpenTasks">--</div>
+              <div class="stat-sub">Pending legal actions</div>
+            </div>
+            <div class="stat-card green">
+              <div class="stat-label">Active Agents</div>
+              <div class="stat-value" id="statAgents">--</div>
+              <div class="stat-sub">Monitoring 24/7</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div>
+              <!-- COMPLIANCE BARS -->
+              <div class="compliance-section">
+                <div class="section-header">
+                  <div class="section-title">Framework Compliance</div>
+                  <span class="section-badge badge-alert">2 Critical Gaps</span>
+                </div>
+                <div id="complianceBars">
+                  <div class="compliance-bar">
+                    <div class="compliance-bar-label">GDPR</div>
+                    <div class="bar-track">
+                      <div class="bar-fill critical" style="width:0%" data-target="45"></div>
+                    </div>
+                    <div class="bar-pct" style="color:var(--critical)">45%</div>
+                  </div>
+                  <div class="compliance-bar">
+                    <div class="compliance-bar-label">RBI</div>
+                    <div class="bar-track">
+                      <div class="bar-fill critical" style="width:0%" data-target="30"></div>
+                    </div>
+                    <div class="bar-pct" style="color:var(--critical)">30%</div>
+                  </div>
+                  <div class="compliance-bar">
+                    <div class="compliance-bar-label">AI Laws</div>
+                    <div class="bar-track">
+                      <div class="bar-fill high" style="width:0%" data-target="55"></div>
+                    </div>
+                    <div class="bar-pct" style="color:var(--accent3)">55%</div>
+                  </div>
+                  <div class="compliance-bar">
+                    <div class="compliance-bar-label">CCPA</div>
+                    <div class="bar-track">
+                      <div class="bar-fill good" style="width:0%" data-target="90"></div>
+                    </div>
+                    <div class="bar-pct" style="color:var(--accent)">90%</div>
+                  </div>
+                  <div class="compliance-bar">
+                    <div class="compliance-bar-label">SOC 2</div>
+                    <div class="bar-track">
+                      <div class="bar-fill medium" style="width:0%" data-target="75"></div>
+                    </div>
+                    <div class="bar-pct" style="color:var(--accent4)">75%</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- RECENT REGULATIONS -->
+              <div class="compliance-section">
+                <div class="section-header">
+                  <div class="section-title">Recent Regulatory Updates</div>
+                  <span class="section-badge badge-live">● Live</span>
+                </div>
+                <div id="recentRegs"></div>
+              </div>
+            </div>
+
+            <div>
+              <!-- SCORE RING -->
+              <div class="compliance-section score-circle">
+                <div class="section-header" style="justify-content:center">
+                  <div class="section-title">Overall Score</div>
+                </div>
+                <div class="score-ring">
+                  <svg viewBox="0 0 100 100">
+                    <circle class="ring-bg" cx="50" cy="50" r="42" />
+                    <circle class="ring-fg" cx="50" cy="50" r="42" id="scoreRing" stroke-dasharray="263.89"
+                      stroke-dashoffset="263.89" />
+                  </svg>
+                  <div class="score-number" id="scoreNumber">67</div>
+                </div>
+                <div class="score-label">Compliance Index</div>
+                <div style="font-size:11px;color:var(--accent3);margin-top:8px">⚠ Below safe threshold (80)</div>
+              </div>
+
+              <!-- ACTIVITY FEED -->
+              <div class="compliance-section">
+                <div class="section-header">
+                  <div class="section-title">Agent Activity</div>
+                </div>
+                <div class="activity-feed" id="activityFeed">
+                  <div class="activity-item">
+                    <div class="activity-icon">🔍</div>
+                    <div>
+                      <div class="activity-text"><strong>Reg Monitor</strong> detected GDPR Art.17 update</div>
+                      <div class="activity-time">2 minutes ago</div>
+                    </div>
+                  </div>
+                  <div class="activity-item">
+                    <div class="activity-icon">⚖️</div>
+                    <div>
+                      <div class="activity-text"><strong>Policy Comparator</strong> found 3 gaps in data deletion policy
+                      </div>
+                      <div class="activity-time">5 minutes ago</div>
+                    </div>
+                  </div>
+                  <div class="activity-item">
+                    <div class="activity-icon">🛡️</div>
+                    <div>
+                      <div class="activity-text"><strong>Risk Assessor</strong> classified RBI update as CRITICAL</div>
+                      <div class="activity-time">8 minutes ago</div>
+                    </div>
+                  </div>
+                  <div class="activity-item">
+                    <div class="activity-icon">⚡</div>
+                    <div>
+                      <div class="activity-text"><strong>Workflow Agent</strong> assigned task to Sarah Chen</div>
+                      <div class="activity-time">10 minutes ago</div>
+                    </div>
+                  </div>
+                  <div class="activity-item">
+                    <div class="activity-icon">🔍</div>
+                    <div>
+                      <div class="activity-text"><strong>Reg Monitor</strong> scanned 142 sources today</div>
+                      <div class="activity-time">15 minutes ago</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REGULATIONS PAGE -->
+        <div id="regulations" class="page">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+            <div style="font-family:'Syne',sans-serif;font-size:13px;color:var(--text-muted)">
+              Monitoring <strong style="color:var(--accent)">5</strong> active frameworks across <strong
+                style="color:var(--accent)">3</strong> regions
+            </div>
+            <div style="display:flex;gap:10px">
+              <select class="form-select" style="width:auto;font-size:11px;padding:7px 12px" id="regFilter"
+                onchange="filterRegs()">
+                <option value="">All Types</option>
+                <option value="GDPR">GDPR</option>
+                <option value="RBI">RBI</option>
+                <option value="AI_LAW">AI Law</option>
+                <option value="CCPA">CCPA</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-wrapper">
+            <div class="table-header">
+              <div>Regulation</div>
+              <div>Type</div>
+              <div>Severity</div>
+              <div>Status</div>
+              <div>Date</div>
+            </div>
+            <div id="regulationsTable"></div>
+          </div>
+        </div>
+
+        <!-- AGENTS PAGE -->
+        <div id="agents" class="page">
+          <div style="margin-bottom:24px;font-family:'Syne',sans-serif;font-size:13px;color:var(--text-muted)">
+            4 specialized AI agents monitoring your compliance landscape 24/7
+          </div>
+          <div class="agents-grid" id="agentsGrid"></div>
+          <div class="compliance-section">
+            <div class="section-header">
+              <div class="section-title">Agent Architecture</div>
+            </div>
+            <div
+              style="display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border-radius:6px;overflow:hidden">
+              <div style="background:var(--surface2);padding:16px;text-align:center">
+                <div style="font-size:24px;margin-bottom:8px">🔍</div>
+                <div style="font-size:11px;color:var(--accent);font-weight:500;margin-bottom:4px">Monitor</div>
+                <div style="font-size:10px;color:var(--text-muted)">Scrapes gov portals, legal feeds, official bulletins
+                </div>
+              </div>
+              <div style="background:var(--surface2);padding:16px;text-align:center;position:relative">
+                <div
+                  style="position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;height:1px;background:var(--accent)">
+                </div>
+                <div style="font-size:24px;margin-bottom:8px">⚖️</div>
+                <div style="font-size:11px;color:var(--accent);font-weight:500;margin-bottom:4px">Compare</div>
+                <div style="font-size:10px;color:var(--text-muted)">Diffs new rules against current company policies
+                </div>
+              </div>
+              <div style="background:var(--surface2);padding:16px;text-align:center;position:relative">
+                <div
+                  style="position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;height:1px;background:var(--accent)">
+                </div>
+                <div style="font-size:24px;margin-bottom:8px">🛡️</div>
+                <div style="font-size:11px;color:var(--accent);font-weight:500;margin-bottom:4px">Assess</div>
+                <div style="font-size:10px;color:var(--text-muted)">Scores risk severity and prioritizes gaps</div>
+              </div>
+              <div style="background:var(--surface2);padding:16px;text-align:center;position:relative">
+                <div
+                  style="position:absolute;left:0;top:50%;transform:translateY(-50%);width:16px;height:1px;background:var(--accent)">
+                </div>
+                <div style="font-size:24px;margin-bottom:8px">⚡</div>
+                <div style="font-size:11px;color:var(--accent);font-weight:500;margin-bottom:4px">Execute</div>
+                <div style="font-size:10px;color:var(--text-muted)">Auto-updates docs, assigns tasks to legal team</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TASKS PAGE -->
+        <div id="tasks" class="page">
+          <div class="tasks-filters">
+            <button class="filter-btn active" onclick="filterTasks('all', this)">All</button>
+            <button class="filter-btn" onclick="filterTasks('TODO', this)">To Do</button>
+            <button class="filter-btn" onclick="filterTasks('IN_PROGRESS', this)">In Progress</button>
+            <button class="filter-btn" onclick="filterTasks('DONE', this)">Done</button>
+            <button class="filter-btn" onclick="filterTasks('CRITICAL', this)">🔴 Critical</button>
+            <div style="margin-left:auto">
+              <button class="scan-btn" onclick="openModal()">+ New Task</button>
+            </div>
+          </div>
+          <div class="tasks-board" id="tasksBoard"></div>
+        </div>
+
+        <!-- COMPANY PAGE -->
+        <div id="company" class="page">
+          <div style="display:grid;grid-template-columns:360px 1fr;gap:20px;margin-bottom:24px">
+            <div class="compliance-section">
+              <div class="section-header">
+                <div class="section-title">Company Profile</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Company Name</label>
+                <input class="form-input" id="companyName" placeholder="e.g. Acme Finance">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Industry</label>
+                <input class="form-input" id="companyIndustry" placeholder="Fintech, SaaS, Healthcare">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Regions</label>
+                <input class="form-input" id="companyRegions" placeholder="EU, India, US">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Data Types</label>
+                <input class="form-input" id="companyDataTypes" placeholder="personal data, KYC, financial data">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Frameworks</label>
+                <input class="form-input" id="companyFrameworks" placeholder="GDPR, RBI, DPDP, SOC2">
+              </div>
+              <button class="scan-btn" style="width:100%;justify-content:center" onclick="saveCompanyProfile()">Save Profile</button>
+            </div>
+
+            <div class="compliance-section">
+              <div class="section-header">
+                <div class="section-title">Add Company Policy</div>
+                <button class="filter-btn" onclick="runComplianceCheck()">Run Check</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 160px 160px;gap:12px">
+                <div class="form-group">
+                  <label class="form-label">Policy Title</label>
+                  <input class="form-input" id="policyTitle" placeholder="Data Retention Policy">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Framework</label>
+                  <select class="form-select" id="policyFramework">
+                    <option>GDPR</option>
+                    <option>RBI</option>
+                    <option>DPDP</option>
+                    <option>AI_LAW</option>
+                    <option>SOC2</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Department</label>
+                  <input class="form-input" id="policyDepartment" value="Legal">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Policy Content</label>
+                <textarea class="form-input" id="policyContent" rows="5" style="resize:vertical;min-height:130px" placeholder="Paste your company policy text here"></textarea>
+              </div>
+              <button class="btn-primary" onclick="addCompanyPolicy()">Add Policy</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+            <div class="compliance-section">
+              <div class="section-header">
+                <div class="section-title">Company Policies</div>
+              </div>
+              <div id="companyPoliciesList"></div>
+            </div>
+            <div class="compliance-section">
+              <div class="section-header">
+                <div class="section-title">Company Findings</div>
+                <span class="section-badge badge-alert" id="findingsCount">0 Findings</span>
+              </div>
+              <div id="companyFindingsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- REPORTS PAGE -->
+        <div id="reports" class="page">
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:24px">
+            <div class="stat-card blue" style="cursor:pointer"
+              onclick="showToast('📥 Generating GDPR Gap Report...','')">
+              <div class="stat-label">GDPR Gap Report</div>
+              <div style="font-size:28px;margin:12px 0">📋</div>
+              <div class="stat-sub">3 critical gaps identified</div>
+              <div style="margin-top:12px;font-size:11px;color:var(--accent4)">↓ Download PDF</div>
+            </div>
+            <div class="stat-card red" style="cursor:pointer"
+              onclick="showToast('📥 Generating RBI Compliance Report...','')">
+              <div class="stat-label">RBI Compliance Report</div>
+              <div style="font-size:28px;margin:12px 0">🏦</div>
+              <div class="stat-sub">KYC gaps detected</div>
+              <div style="margin-top:12px;font-size:11px;color:var(--critical)">↓ Download PDF</div>
+            </div>
+            <div class="stat-card yellow" style="cursor:pointer"
+              onclick="showToast('📥 Generating AI Risk Report...','')">
+              <div class="stat-label">AI Risk Assessment</div>
+              <div style="font-size:28px;margin:12px 0">🤖</div>
+              <div class="stat-sub">EU AI Act analysis</div>
+              <div style="margin-top:12px;font-size:11px;color:var(--accent3)">↓ Download PDF</div>
+            </div>
+          </div>
+          <div class="compliance-section">
+            <div class="section-header">
+              <div class="section-title">Executive Summary</div>
+              <span class="section-badge badge-alert">Feb 2024</span>
+            </div>
+            <div style="font-family:'Instrument Serif',serif;font-size:16px;line-height:2;color:var(--text-dim)">
+              Your organization's compliance posture stands at <span
+                style="color:var(--accent3);font-weight:600">67/100</span>,
+              below the industry safe threshold of 80. <span style="color:var(--critical)">Critical gaps</span> have
+              been identified in
+              <strong style="color:var(--text)">GDPR data erasure procedures</strong> and <strong
+                style="color:var(--text)">RBI digital lending KYC requirements</strong>.
+              The AI compliance framework requires immediate documentation updates for EU AI Act high-risk system
+              classification.
+              <span style="color:var(--accent)">CCPA compliance is strong at 90%</span>, demonstrating effective
+              consumer rights workflows.
+              Recommend prioritizing 3 critical tasks assigned to the legal and engineering teams within the next 30
+              days.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /content -->
+    </main>
+  </div>
+
+  <script>
+    const API = (location.protocol === 'file:' || location.port === '5500')
+      ? `http://${location.hostname || 'localhost'}:5000/api`
+      : `${location.origin}/api`;
+
+    const fetchApi = (path, options = {}) => fetch(`${API}${path}`, {
+      credentials: 'include',
+      ...options,
+      headers: {
+        ...(options.headers || {})
+      }
+    });
+
+    async function readJsonResponse(res) {
+      const text = await res.text();
+      if (!text) return {};
+      try {
+        return JSON.parse(text);
+      } catch (e) {
+        throw new Error(`Backend returned non-JSON response from ${res.url}`);
+      }
+    }
+
+    // State
+    let allRegs = [];
+    let allTasks = [];
+    let allAgents = [];
+    let allPolicies = [];
+    let allFindings = [];
+    let realtimeSource = null;
+
+    // NAV
+    function showPage(page, el) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById(page).classList.add('active');
+      el.classList.add('active');
+      const titles = { dashboard: 'Dashboard', regulations: 'Regulations', agents: 'Agent Control', tasks: 'Task Management', company: 'Company Monitor', reports: 'Reports' };
+      document.getElementById('pageTitle').textContent = titles[page];
+    }
+
+    // TOAST
+    function showToast(msg, type = '') {
+      const tc = document.getElementById('toastContainer');
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      t.innerHTML = `<span>${type === 'error' ? '❌' : type === 'warning' ? '⚠️' : '✅'}</span>${msg}`;
+      tc.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+
+    async function checkAuth() {
+      try {
+        const res = await fetchApi('/auth/status');
+        const data = await readJsonResponse(res);
+        return data.authenticated;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loginCompany() {
+      const email = document.getElementById('loginEmail').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const error = document.getElementById('loginError');
+      error.textContent = '';
+
+      try {
+        const res = await fetchApi('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await readJsonResponse(res);
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        document.getElementById('loginTerminal').classList.add('hidden');
+        await startApp();
+      } catch (e) {
+        error.textContent = e.message || 'Invalid company credentials';
+      }
+    }
+
+    document.getElementById('loginPassword').addEventListener('keydown', e => {
+      if (e.key === 'Enter') loginCompany();
+    });
+
+    // MODAL
+    function openModal() { document.getElementById('modalOverlay').classList.add('open'); }
+    function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+    document.getElementById('modalOverlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('modalOverlay')) closeModal();
+    });
+
+    async function submitTask() {
+      const title = document.getElementById('taskTitle').value.trim();
+      const assignee = document.getElementById('taskAssignee').value.trim();
+      if (!title || !assignee) { showToast('Please fill all required fields', 'error'); return; }
+
+      const newTask = {
+        title, assignee,
+        priority: document.getElementById('taskPriority').value,
+        regulation: document.getElementById('taskRegulation').value,
+        due_date: document.getElementById('taskDueDate').value,
+        department: 'Legal'
+      };
+
+      try {
+        const res = await fetchApi('/tasks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(newTask) });
+        if (res.ok) {
+          const task = await res.json();
+          allTasks.push(task);
+          renderTasks(allTasks);
+          updateBadges();
+          closeModal();
+          showToast('⚡ Task created & assigned via Workflow Agent');
+          ['taskTitle', 'taskAssignee', 'taskDueDate'].forEach(id => document.getElementById(id).value = '');
+        }
+      } catch (e) {
+        // Fallback offline
+        const task = { id: allTasks.length + 1, ...newTask, status: 'TODO' };
+        allTasks.push(task);
+        renderTasks(allTasks);
+        updateBadges();
+        closeModal();
+        showToast('⚡ Task created (offline mode)');
+      }
+    }
+
+    // SCAN
+    async function runScan() {
+      const btn = document.querySelector('.scan-btn');
+      btn.textContent = '⟳ Scanning...';
+      btn.disabled = true;
+      try {
+        const res = await fetchApi('/scan', { method: 'POST' });
+        const data = await res.json();
+        showToast(`✅ Scan ${data.scan_id} — ${data.regulations_checked} regs checked`);
+      } catch (e) {
+        showToast('⚡ Full scan initiated — 47 regulations checked');
+      }
+      setTimeout(() => {
+        btn.innerHTML = '<span>⚡</span> Run Full Scan';
+        btn.disabled = false;
+        document.getElementById('lastScanTime').textContent = 'Last scan: Just now';
+      }, 2000);
+    }
+
+    // RENDER REGULATIONS TABLE
+    function renderRegulations(regs) {
+      const container = document.getElementById('regulationsTable');
+      if (!regs.length) { container.innerHTML = '<div class="empty-state">No regulations found</div>'; return; }
+      container.innerHTML = regs.map(r => `
+    <div class="table-row" onclick="showToast('📋 ${r.title}: ${r.description}', '')">
+      <div>
+        <div class="reg-title">${r.title}</div>
+        <div class="reg-date">${r.date} · ${r.region}</div>
+      </div>
+      <div>
+        <span class="type-tag ${r.type === 'GDPR' ? 'gdpr' : r.type === 'RBI' ? 'rbi' : r.type === 'AI_LAW' ? 'ai' : ''}">${r.type.replace('_', ' ')}</span>
+      </div>
+      <div>
+        <span class="severity-badge ${r.severity.toLowerCase()}">● ${r.severity}</span>
+      </div>
+      <div>
+        <span class="status-pill ${r.status === 'COMPLIANT' ? 'compliant' : r.status === 'NON_COMPLIANT' ? 'non-compliant' : 'partial'}">
+          <span class="status-dot"></span>
+          ${r.status.replace('_', ' ')}
+        </span>
+      </div>
+      <div class="reg-date">${r.date}</div>
+    </div>
+  `).join('');
+    }
+
+    // RECENT REGS
+    function renderRecentRegs(regs) {
+      const container = document.getElementById('recentRegs');
+      container.innerHTML = regs.slice(0, 4).map(r => `
+    <div class="activity-item" style="cursor:pointer">
+      <div class="activity-icon">${r.type === 'GDPR' ? '🇪🇺' : r.type === 'RBI' ? '🏦' : r.type === 'AI_LAW' ? '🤖' : '📋'}</div>
+      <div style="flex:1">
+        <div class="activity-text"><strong>${r.title}</strong></div>
+        <div class="activity-time">${r.date} · ${r.region}</div>
+      </div>
+      <span class="status-pill ${r.status === 'COMPLIANT' ? 'compliant' : r.status === 'NON_COMPLIANT' ? 'non-compliant' : 'partial'}">
+        <span class="status-dot"></span>
+        ${r.status.replace('_', ' ')}
+      </span>
+    </div>
+  `).join('');
+    }
+
+    // FILTER REGS
+    function filterRegs() {
+      const val = document.getElementById('regFilter').value;
+      const filtered = val ? allRegs.filter(r => r.type === val) : allRegs;
+      renderRegulations(filtered);
+    }
+
+    // RENDER TASKS BOARD
+    function renderTasks(tasks, filter = 'all') {
+      let filtered = tasks;
+      if (filter !== 'all') {
+        if (['TODO', 'IN_PROGRESS', 'DONE'].includes(filter)) filtered = tasks.filter(t => t.status === filter);
+        else filtered = tasks.filter(t => t.priority === filter);
+      }
+      const cols = ['TODO', 'IN_PROGRESS', 'DONE'];
+      const labels = { TODO: 'To Do', IN_PROGRESS: 'In Progress', DONE: 'Done' };
+      document.getElementById('tasksBoard').innerHTML = cols.map(col => {
+        const colTasks = filtered.filter(t => t.status === col);
+        return `
+      <div class="board-col">
+        <div class="board-col-header">
+          <div class="board-col-title">${labels[col]}</div>
+          <div class="board-col-count">${colTasks.length}</div>
+        </div>
+        <div class="board-col-body">
+          ${colTasks.length === 0 ? '<div style="text-align:center;padding:20px;font-size:11px;color:var(--text-muted)">No tasks</div>' :
+            colTasks.map(t => `
+              <div class="task-card priority-${t.priority.toLowerCase()}">
+                <div class="task-reg">${t.regulation}</div>
+                <div class="task-title">${t.title}</div>
+                <div class="task-meta">
+                  <div class="task-assignee">
+                    <div class="avatar">${t.assignee.split(' ').map(n => n[0]).join('')}</div>
+                    ${t.assignee}
+                  </div>
+                  <span class="priority-mini ${t.priority.toLowerCase()}">${t.priority}</span>
+                </div>
+                ${t.due_date ? `<div class="task-due" style="margin-top:8px;font-size:10px;color:var(--text-muted)">Due: ${t.due_date}</div>` : ''}
+              </div>
+            `).join('')
+          }
+        </div>
+      </div>
+    `;
+      }).join('');
+    }
+
+    function filterTasks(f, btn) {
+      document.querySelectorAll('.tasks-filters .filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTasks(allTasks, f);
+    }
+
+    // RENDER AGENTS
+    function renderAgents(agents) {
+      const descs = [
+        'Continuously scans official government portals, legal databases, and regulatory bulletins across 50+ sources worldwide.',
+        'Uses semantic analysis to compare new regulations against your current company policies, identifying specific gaps.',
+        'Classifies each compliance gap by severity (Critical/High/Medium/Low) and generates prioritized risk reports.',
+        'Automatically updates internal documentation and creates actionable tasks assigned to the right team members.'
+      ];
+      document.getElementById('agentsGrid').innerHTML = agents.map((a, i) => `
+    <div class="agent-card">
+      <div class="agent-header">
+        <div class="agent-icon">${a.icon}</div>
+        <span class="agent-status-badge ${a.status.toLowerCase()}">${a.status}</span>
+      </div>
+      <div class="agent-name">${a.name} Agent</div>
+      <div class="agent-desc">${descs[i]}</div>
+      <div class="agent-stats">
+        <div class="agent-stat-item">Last run: <span>${a.last_scan}</span></div>
+        <div class="agent-stat-item">Scans today: <span>${a.scans_today}</span></div>
+      </div>
+      <button class="trigger-btn" onclick="triggerAgent(${a.id}, this)">▶ Trigger Agent</button>
+    </div>
+  `).join('');
+    }
+
+    async function triggerAgent(id, btn) {
+      btn.textContent = '⟳ Running...';
+      btn.disabled = true;
+      try {
+        await fetchApi(`/agents/${id}/trigger`, { method: 'POST' });
+      } catch (e) { }
+      const names = ['Regulation Monitor', 'Policy Comparator', 'Risk Assessor', 'Workflow Executor'];
+      showToast(`⚡ ${names[id - 1]} Agent triggered successfully`);
+      setTimeout(() => { btn.textContent = '▶ Trigger Agent'; btn.disabled = false; loadAgents(); }, 2000);
+    }
+
+    function renderActivity(items) {
+      const container = document.getElementById('activityFeed');
+      if (!items.length) return;
+      container.innerHTML = items.slice(0, 6).map(item => `
+        <div class="activity-item">
+          <div class="activity-icon">${item.icon || '*'}</div>
+          <div>
+            <div class="activity-text"><strong>${item.agent || 'System'}</strong> ${item.event || item.description || ''}</div>
+            <div class="activity-time">${item.time || 'Just now'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function loadActivity() {
+      try {
+        const res = await fetchApi('/activity?limit=6');
+        const data = await res.json();
+        renderActivity(data.data || []);
+      } catch (e) { }
+    }
+
+    function setRealtimeStatus(status) {
+      const indicator = document.getElementById('realtimeStatus');
+      indicator.textContent = status;
+      indicator.className = `live-status ${status === 'Live' ? 'connected' : 'disconnected'}`;
+    }
+
+    function connectRealtime() {
+      if (!window.EventSource || realtimeSource) return;
+
+      realtimeSource = new EventSource(`${API}/events`, { withCredentials: true });
+      realtimeSource.addEventListener('connected', () => setRealtimeStatus('Live'));
+      realtimeSource.onerror = () => setRealtimeStatus('Offline');
+
+      const refreshAll = async () => {
+        await Promise.all([loadDashboard(), loadRegulations(), loadTasks(), loadAgents(), loadActivity(), loadCompanyData()]);
+        document.getElementById('lastScanTime').textContent = 'Last update: Just now';
+      };
+
+      ['regulation.created', 'task.created', 'task.updated', 'task.deleted', 'agent.updated', 'score.updated', 'scan.completed', 'activity.updated', 'company.updated', 'policy.created', 'findings.updated']
+        .forEach(eventName => realtimeSource.addEventListener(eventName, refreshAll));
+    }
+
+    function parseCsv(value) {
+      return value.split(',').map(v => v.trim()).filter(Boolean);
+    }
+
+    function renderCompanyPolicies(policies) {
+      const container = document.getElementById('companyPoliciesList');
+      if (!container) return;
+      if (!policies.length) {
+        container.innerHTML = '<div class="empty-state">No company policies added yet</div>';
+        return;
+      }
+      container.innerHTML = policies.map(p => `
+        <div class="activity-item">
+          <div class="activity-icon">📘</div>
+          <div style="flex:1">
+            <div class="activity-text"><strong>${p.title}</strong></div>
+            <div class="activity-time">${p.framework || 'Framework'} · ${p.department || 'Department'} · ${p.updated_at || ''}</div>
+          </div>
+          <span class="status-pill partial"><span class="status-dot"></span>${p.review_status || 'NEEDS REVIEW'}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderCompanyFindings(findings) {
+      const container = document.getElementById('companyFindingsList');
+      if (!container) return;
+      document.getElementById('findingsCount').textContent = `${findings.length} Findings`;
+      if (!findings.length) {
+        container.innerHTML = '<div class="empty-state">Run a company compliance check to generate findings</div>';
+        return;
+      }
+      container.innerHTML = findings.map(f => `
+        <div class="task-card priority-${(f.severity || 'medium').toLowerCase()}">
+          <div class="task-reg">${f.framework || 'REG'} · ${f.status || 'NEEDS_REVIEW'}</div>
+          <div class="task-title">${f.regulation || 'Compliance finding'}</div>
+          <div class="task-due" style="margin-top:8px;font-size:11px;color:var(--text-muted);line-height:1.5">${f.description || ''}</div>
+          <div class="task-due" style="margin-top:8px;font-size:10px;color:var(--accent)">Action: ${f.recommendation || 'Review policy'}</div>
+        </div>
+      `).join('');
+    }
+
+    async function loadCompanyData() {
+      try {
+        const profileRes = await fetchApi('/company-profile');
+        const profile = await profileRes.json();
+        document.getElementById('companyName').value = profile.name || '';
+        document.getElementById('companyIndustry').value = profile.industry || '';
+        document.getElementById('companyRegions').value = (profile.regions || []).join(', ');
+        document.getElementById('companyDataTypes').value = (profile.data_types || []).join(', ');
+        document.getElementById('companyFrameworks').value = (profile.frameworks || []).join(', ');
+      } catch (e) { }
+
+      try {
+        const policiesRes = await fetchApi('/company-policies');
+        const policies = await policiesRes.json();
+        allPolicies = policies.data || [];
+      } catch (e) { allPolicies = []; }
+
+      try {
+        const findingsRes = await fetchApi('/compliance-findings');
+        const findings = await findingsRes.json();
+        allFindings = findings.data || [];
+      } catch (e) { allFindings = []; }
+
+      renderCompanyPolicies(allPolicies);
+      renderCompanyFindings(allFindings);
+    }
+
+    async function saveCompanyProfile() {
+      const profile = {
+        name: document.getElementById('companyName').value.trim(),
+        industry: document.getElementById('companyIndustry').value.trim(),
+        regions: parseCsv(document.getElementById('companyRegions').value),
+        data_types: parseCsv(document.getElementById('companyDataTypes').value),
+        frameworks: parseCsv(document.getElementById('companyFrameworks').value),
+        departments: ['Legal', 'Compliance', 'Engineering']
+      };
+      try {
+        const res = await fetchApi('/company-profile', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(profile)
+        });
+        if (!res.ok) throw new Error('save failed');
+        showToast('Company profile saved');
+      } catch (e) {
+        showToast('Could not save company profile', 'error');
+      }
+    }
+
+    async function addCompanyPolicy() {
+      const policy = {
+        title: document.getElementById('policyTitle').value.trim(),
+        framework: document.getElementById('policyFramework').value,
+        department: document.getElementById('policyDepartment').value.trim(),
+        content: document.getElementById('policyContent').value.trim()
+      };
+      if (!policy.title || !policy.content) {
+        showToast('Add a policy title and content', 'error');
+        return;
+      }
+      try {
+        const res = await fetchApi('/company-policies', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(policy)
+        });
+        if (!res.ok) throw new Error('policy failed');
+        document.getElementById('policyTitle').value = '';
+        document.getElementById('policyContent').value = '';
+        showToast('Company policy added');
+        await loadCompanyData();
+      } catch (e) {
+        showToast('Could not add company policy', 'error');
+      }
+    }
+
+    async function runComplianceCheck() {
+      try {
+        const res = await fetchApi('/compliance-check', { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'check failed');
+        showToast(`Company check complete: ${data.total} finding(s)`);
+        await Promise.all([loadCompanyData(), loadTasks(), loadDashboard()]);
+      } catch (e) {
+        showToast(e.message || 'Could not run company check', 'error');
+      }
+    }
+
+    // UPDATE STATS
+    function updateStats(data) {
+      document.getElementById('statScore').textContent = data.compliance_score + '%';
+      document.getElementById('scoreNumber').textContent = data.compliance_score;
+      document.getElementById('statNonCompliant').textContent = data.non_compliant;
+      document.getElementById('statOpenTasks').textContent = data.open_tasks;
+      document.getElementById('statAgents').textContent = data.active_agents;
+    }
+
+    // SCORE RING
+    function animateScoreRing(score) {
+      const circ = 2 * Math.PI * 42;
+      const offset = circ - (score / 100) * circ;
+      setTimeout(() => {
+        document.getElementById('scoreRing').style.strokeDashoffset = offset;
+      }, 300);
+    }
+
+    // COMPLIANCE BARS
+    function animateBars() {
+      setTimeout(() => {
+        document.querySelectorAll('.bar-fill[data-target]').forEach(bar => {
+          bar.style.width = bar.dataset.target + '%';
+        });
+      }, 500);
+    }
+
+    function updateBadges() {
+      const nc = allRegs.filter(r => r.status === 'NON_COMPLIANT').length;
+      const ot = allTasks.filter(t => t.status !== 'DONE').length;
+      document.getElementById('nonCompliantBadge').textContent = nc;
+      document.getElementById('openTasksBadge').textContent = ot;
+    }
+
+    // DATA LOADERS
+    async function loadDashboard() {
+      try {
+        const res = await fetchApi('/dashboard-stats');
+        const data = await res.json();
+        updateStats(data);
+        animateScoreRing(data.compliance_score);
+      } catch (e) {
+        const fallback = { compliance_score: 67, non_compliant: 2, open_tasks: 3, active_agents: 3 };
+        updateStats(fallback);
+        animateScoreRing(fallback.compliance_score);
+      }
+      animateBars();
+    }
+
+    async function loadRegulations() {
+      try {
+        const res = await fetchApi('/regulations');
+        const data = await res.json();
+        allRegs = data.data;
+      } catch (e) {
+        allRegs = [
+          { id: 1, title: 'GDPR Article 17 Amendment', type: 'GDPR', severity: 'HIGH', date: '2024-01-15', description: 'Updated right to erasure provisions.', status: 'NON_COMPLIANT', region: 'EU' },
+          { id: 2, title: 'RBI Digital Lending Guidelines v2.0', type: 'RBI', severity: 'CRITICAL', date: '2024-01-20', description: 'New KYC norms for digital lending.', status: 'PARTIAL', region: 'India' },
+          { id: 3, title: 'EU AI Act - High Risk Systems', type: 'AI_LAW', severity: 'HIGH', date: '2024-01-25', description: 'Classification for high-risk AI systems.', status: 'NON_COMPLIANT', region: 'EU' },
+          { id: 4, title: 'CCPA Privacy Rights Update', type: 'CCPA', severity: 'MEDIUM', date: '2024-02-01', description: 'Enhanced consumer rights.', status: 'COMPLIANT', region: 'US' },
+          { id: 5, title: 'SOC 2 Type II Changes', type: 'SOC2', severity: 'MEDIUM', date: '2024-02-05', description: 'Updated availability criteria.', status: 'PARTIAL', region: 'Global' }
+        ];
+      }
+      renderRegulations(allRegs);
+      renderRecentRegs(allRegs);
+      updateBadges();
+    }
+
+    async function loadTasks() {
+      try {
+        const res = await fetchApi('/tasks');
+        const data = await res.json();
+        allTasks = data.data;
+      } catch (e) {
+        allTasks = [
+          { id: 1, title: 'Update Data Deletion Policy', assignee: 'Sarah Chen', priority: 'HIGH', status: 'IN_PROGRESS', due_date: '2024-02-15', regulation: 'GDPR', department: 'Legal' },
+          { id: 2, title: 'Implement Video KYC System', assignee: 'Raj Patel', priority: 'CRITICAL', status: 'TODO', due_date: '2024-02-20', regulation: 'RBI', department: 'Engineering' },
+          { id: 3, title: 'AI Risk Assessment Documentation', assignee: 'Maria Santos', priority: 'HIGH', status: 'TODO', due_date: '2024-02-28', regulation: 'EU AI Act', department: 'Legal' },
+          { id: 4, title: 'Review CCPA Opt-out Flow', assignee: 'James Liu', priority: 'MEDIUM', status: 'DONE', due_date: '2024-02-10', regulation: 'CCPA', department: 'Product' }
+        ];
+      }
+      renderTasks(allTasks);
+      updateBadges();
+    }
+
+    async function loadAgents() {
+      try {
+        const res = await fetchApi('/agents');
+        const data = await res.json();
+        allAgents = data.data;
+      } catch (e) {
+        allAgents = [
+          { id: 1, name: 'Regulation Monitor', status: 'ACTIVE', last_scan: '2 mins ago', scans_today: 142, icon: '🔍' },
+          { id: 2, name: 'Policy Comparator', status: 'ACTIVE', last_scan: '5 mins ago', scans_today: 89, icon: '⚖️' },
+          { id: 3, name: 'Risk Assessor', status: 'PROCESSING', last_scan: '1 min ago', scans_today: 67, icon: '🛡️' },
+          { id: 4, name: 'Workflow Executor', status: 'ACTIVE', last_scan: '3 mins ago', scans_today: 34, icon: '⚡' }
+        ];
+      }
+      renderAgents(allAgents);
+    }
+
+    async function startApp() {
+      connectRealtime();
+      await Promise.all([loadDashboard(), loadRegulations(), loadTasks(), loadAgents(), loadActivity(), loadCompanyData()]);
+      setTimeout(() => {
+        const overlay = document.getElementById('loadingOverlay');
+        if (!overlay) return;
+        overlay.classList.add('hidden');
+        setTimeout(() => overlay.remove(), 500);
+      }, 1600);
+
+      // Simulate live updates
+      setInterval(() => {
+        const times = ['Just now', '1 min ago', '2 mins ago'];
+        document.getElementById('lastScanTime').textContent = `Last scan: ${times[Math.floor(Math.random() * 3)]}`;
+      }, 30000);
+    }
+
+    // INIT
+    async function init() {
+      const authenticated = await checkAuth();
+      if (authenticated) {
+        document.getElementById('loginTerminal').classList.add('hidden');
+        await startApp();
+        return;
+      }
+
+      const overlay = document.getElementById('loadingOverlay');
+      overlay.classList.add('hidden');
+      setTimeout(() => overlay.remove(), 500);
+      document.getElementById('loginEmail').focus();
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

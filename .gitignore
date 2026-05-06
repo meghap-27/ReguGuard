@@ -1,0 +1,22 @@
+# Local secrets and environment config
+.env
+*.env
+!.env.example
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local database/vector store
+backend/chroma_db/
+
+# Runtime logs
+*.log
+backend/server.err.log
+backend/server.out.log
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
